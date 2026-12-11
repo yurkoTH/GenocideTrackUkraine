@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genocide case tracker</title>
+<meta name="claude:search" content="A research tracker for genocide cases at international courts: a filterable feed of judgments, orders, press releases and scholarly commentary, with direct links to official ICJ and ICC documents. Readers star key items, add notes and their own sources, and copy citations. Includes a focused view and timeline for the Ukraine v. Russia Genocide Convention case. Similar to a legal research dashboard or case-law alert service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--ink:light-dark(#16201f,#e8eeed);--mute:light-dark(#5b6a68,#9fb0ad);--line:light-dark(#dfe6e5,#24322f);--card:light-dark(#f4f7f6,#16211f);--hero:#0f2e2c;--heroink:#eef5f3;--acc:#d9483b;--chip:light-dark(#e4eeec,#1f2e2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.1;margin:0}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:var(--heroink);padding:36px 0 32px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:36px;align-items:start}
+.hero h1{font-size:clamp(32px,5vw,48px)}
+.hero p{max-width:60ch;color:#bcd2ce}
+.status{background:#163d3a;border-radius:10px;padding:20px}
+.status h2{font-size:20px;margin-bottom:4px}
+.tl{list-style:none;margin:14px 0 0;padding:0;border-left:2px solid #3f6b66}
+.tl li{position:relative;padding:0 0 12px 18px;font-size:15px}
+.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:#7fb0a9}
+.tl li.next::before{background:var(--acc)}
+.tl li.future::before{background:transparent;border:2px solid #7fb0a9}
+.tl b{display:block;color:#fff;font-weight:600}
+.tl span{color:#bcd2ce}
+.hlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hlinks a{background:#eef5f3;color:#0f2e2c;text-decoration:none;padding:10px 14px;border-radius:6px;font-weight:600;font-size:15px}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>Genocide case tracker</h1>
+      <p>Judgments, orders and the commentary that matters, in one place. Star your key documents, add notes and your own sources, and jump straight to the official court record.</p>
+      <p class="small">Curated items are current to 11 December 2026. Always confirm against the court's own website before citing.</p>
+      <div class="hlinks">
+        <a href="#feed" data-go="feed">Latest updates</a>
+        <a href="#ukraine" data-go="ukraine">Ukraine v. Russia</a>
+        <a href="#saved" data-go="saved">My saved items</a>
+      </div>
+    </div>
+    <div class="status" aria-label="Ukraine v. Russia case timeline">
+      <p class="small" style="margin:0;color:#9fc4be">ICJ · Allegations of Genocide · General List No. 182</p>
+      <h2>Ukraine v. Russian Federation</h2>
+      <p class="small" style="margin:4px 0 0;color:#bcd2ce">Merits stage, now including Russia's counter-claims. 32 States intervened at the preliminary objections stage.</p>
+      <ul class="tl" id="tl"></ul>
+    </div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:4px;overflow-x:auto}
+.tabrow button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 14px 11px;color:var(--mute);font-weight:600;white-space:nowrap;min-height:44px}
+.tabrow button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.count{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:#fff;font-size:13px;margin-left:4px;text-align:center}
+</style>
+<nav class="tabs"><div class="wrap tabrow" role="tablist">
+  <button role="tab" data-go="feed" id="t-feed">Latest updates</button>
+  <button role="tab" data-go="ukraine" id="t-ukraine">Ukraine v. Russia</button>
+  <button role="tab" data-go="cases" id="t-cases">Cases &amp; judgments</button>
+  <button role="tab" data-go="saved" id="t-saved">My saved <span class="count" id="favCount">0</span></button>
+</div></nav>
+
+<style>
+main{padding:24px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar input[type=search]{flex:1 1 240px;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.bar select{padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 14px;min-height:40px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:12px}
+.item{background:var(--card);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
+.item h3{font-size:19px;font-family:"IBM Plex Sans",sans-serif;font-weight:600;line-height:1.3}
+.item h3 a{text-decoration:none}.item h3 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--mute);align-items:center}
+.tag{background:var(--chip);color:var(--ink);padding:2px 8px;border-radius:4px;font-size:13px}
+.tag.j{background:#0f2e2c;color:#fff}
+.sum{margin:4px 0 0;grid-column:1/-1;max-width:80ch}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.acts button,.acts a{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 12px;min-height:40px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.star{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1;color:var(--mute)}
+.star[aria-pressed=true]{color:#fff;background:var(--acc);border-color:var(--acc)}
+.note{grid-column:1/-1;width:100%;min-height:70px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--mute)}
+.notice{font-size:13px;color:var(--mute);margin:0 0 14px}
+</style>
+<main class="wrap">
+
+<section id="v-feed" hidden>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search titles, courts, authors…" aria-label="Search">
+    <select id="type" aria-label="Document type"><option value="">All types</option></select>
+    <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+  </div>
+  <div class="chips" id="caseChips" aria-label="Filter by case"></div>
+  <div class="list" id="feedList"></div>
+</section>
+
+<section id="v-ukraine" hidden>
+  <h2 style="font-size:32px;margin-bottom:6px">Ukraine v. Russia: everything in one view</h2>
+  <p class="mute" style="max-width:75ch;margin-top:0">Ukraine says Russia falsely accused it of genocide in Luhansk and Donetsk and used that claim to justify the 2022 invasion. After the 2024 judgment narrowed the case, the main live issue became whether Ukraine committed genocide. Russia's counter-claims, admitted in December 2025, now put that allegation formally in front of the Court.</p>
+  <div class="list" id="uaList"></div>
+</section>
+
+<section id="v-cases" hidden>
+  <h2 style="font-size:32px;margin-bottom:6px">Cases &amp; judgments</h2>
+  <p class="mute" style="margin-top:0">Links go straight to the official case pages, where every judgment, order, pleading and transcript is filed.</p>
+  <div id="caseGrid"></div>
+</section>
+
+<section id="v-saved" hidden>
+  <div class="bar" style="justify-content:space-between">
+    <h2 style="font-size:32px">My saved items</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="copyAll" class="btn">Copy saved list</button>
+      <button id="addBtn" class="btn pri">Add my own source</button>
+    </div>
+  </div>
+  <p class="notice" id="storeNote"></p>
+  <form id="addForm" hidden></form>
+  <div class="list" id="savedList"></div>
+</section>
+</main>
+
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.case{border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.case h3{font-size:20px}
+.st{font-size:13px;font-weight:600;padding:3px 8px;border-radius:4px;align-self:flex-start}
+.st.live{background:#fde3df;color:#8a1f14}.st.done{background:#dcece9;color:#0f2e2c}.st.out{background:var(--chip);color:var(--mute)}
+.case .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.case .links a{font-size:14px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-decoration:none}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:10px 14px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#addForm{background:var(--card);border-radius:8px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:16px}
+#addForm label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#addForm input,#addForm select,#addForm textarea{padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400}
+#addForm .full{grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+<footer><div class="wrap">Prototype research tool. Summaries are short paraphrases; read the full source before relying on it. Official sources: <a href="https://www.icj-cij.org/list-of-all-cases">ICJ list of cases</a> · <a href="https://www.icc-cpi.int/situations/ukraine">ICC situation in Ukraine</a> · <a href="https://hudoc.echr.coe.int/">ECtHR HUDOC</a>.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ICJ="https://www.icj-cij.org/case/";
+const CASES={
+ ua:{name:"Ukraine v. Russia",full:"Allegations of Genocide under the Convention on the Prevention and Punishment of the Crime of Genocide (Ukraine v. Russian Federation)",no:182,court:"ICJ",status:"live",stage:"Merits and counter-claims. Ukraine's Reply was due 7 Dec 2026; Russia's Rejoinder is due 7 Dec 2027.",filed:"26 Feb 2022"},
+ gm:{name:"The Gambia v. Myanmar",full:"Application of the Convention on the Prevention and Punishment of the Crime of Genocide (The Gambia v. Myanmar)",no:178,court:"ICJ",status:"done",stage:"Merits judgment 19 Nov 2026: Myanmar found responsible for genocide against the Rohingya (9 votes to 6).",filed:"11 Nov 2019"},
+ za:{name:"South Africa v. Israel",full:"Application of the Convention on the Prevention and Punishment of the Crime of Genocide in the Gaza Strip (South Africa v. Israel)",no:192,court:"ICJ",status:"live",stage:"Written phase. Israel's Counter-Memorial filed 12 Mar 2026; South Africa's Reply due 22 Nov 2027; Israel's Rejoinder due 22 May 2029.",filed:"29 Dec 2023"},
+ sd:{name:"Sudan v. UAE",full:"Application of the Convention on the Prevention and Punishment of the Crime of Genocide in Sudan (Sudan v. United Arab Emirates)",no:197,court:"ICJ",status:"out",stage:"Removed from the General List on 5 May 2025 for manifest lack of jurisdiction (UAE reservation to Article IX).",filed:"5 Mar 2025"},
+ bh:{name:"Bosnia v. Serbia",full:"Application of the Convention on the Prevention and Punishment of the Crime of Genocide (Bosnia and Herzegovina v. Serbia and Montenegro)",no:91,court:"ICJ",status:"done",stage:"Judgment 26 Feb 2007: Srebrenica was genocide; Serbia breached its duty to prevent and punish.",filed:"20 Mar 1993"},
+ hr:{name:"Croatia v. Serbia",full:"Application of the Convention on the Prevention and Punishment of the Crime of Genocide (Croatia v. Serbia)",no:118,court:"ICJ",status:"done",stage:"Judgment 3 Feb 2015: claim and counter-claim both dismissed; specific intent not established.",filed:"2 Jul 1999"},
+ icc:{name:"ICC: Situation in Ukraine",full:"International Criminal Court, Situation in Ukraine",court:"ICC",status:"live",stage:"Arrest warrants since March 2023, including Putin and Lvova-Belova for the unlawful deportation and transfer of children (war crimes, not genocide).",url:"https://www.icc-cpi.int/situations/ukraine"}
+};
+const TYPES={judgment:"Judgment",order:"Order",press:"Press release",filing:"Filing",commentary:"Commentary",report:"Report",mine:"My source"};
+const ITEMS=[
+ {id:"ua-2022-app",d:"2022-02-26",c:["ua"],t:"filing",src:"ICJ",ti:"Ukraine files its Application instituting proceedings against Russia",s:"Filed two days after the full-scale invasion. Ukraine asks the Court to declare that no genocide occurred in Luhansk and Donetsk and that Russia has no lawful basis to act against Ukraine on that pretext.",u:ICJ+"182"},
+ {id:"ua-2022-pm",d:"2022-03-16",c:["ua"],t:"order",src:"ICJ",ti:"Order on provisional measures: Russia to suspend military operations",s:"The Court ordered Russia to immediately suspend the military operations it began on 24 February 2022.",u:ICJ+"182/orders"},
+ {id:"ua-2023-int",d:"2023-06-05",c:["ua"],t:"order",src:"ICJ",ti:"Order on the admissibility of the declarations of intervention",s:"The Court admitted 32 States' Article 63 interventions at the preliminary objections stage, a record number for a single case.",u:ICJ+"182/orders"},
+ {id:"ua-2024-po",d:"2024-02-02",c:["ua"],t:"judgment",src:"ICJ",ti:"Judgment on preliminary objections",s:"The Court held it has jurisdiction only over Ukraine's request for a declaration that it did not commit genocide. It rejected jurisdiction over Ukraine's claims that Russia's recognition of the 'republics' and its use of force breached the Convention.",u:ICJ+"182/judgments"},
+ {id:"ua-2025-cc-pr",d:"2025-01-31",c:["ua"],t:"press",src:"ICJ",ti:"Press release: Russia's Counter-Memorial contains counter-claims",s:"Russia filed its Counter-Memorial on 18 November 2024 with counter-claims, and Ukraine objected to their admissibility.",u:"https://api.icj-cij.org/sites/default/files/case-related/182/182-20250131-pre-01-00-en.pdf"},
+ {id:"ua-2025-cc-ord",d:"2025-12-05",c:["ua"],t:"order",src:"ICJ",ti:"Order: Russia's counter-claims admissible; time-limits fixed",s:"By 11 votes to 4, the Court admitted Russia's counter-claims as part of the proceedings. It fixed 7 Dec 2026 for Ukraine's Reply and 7 Dec 2027 for Russia's Rejoinder.",u:"https://icj-cij.org/node/206019"},
+ {id:"ua-ejil-cc",d:"2025-12-10",c:["ua"],t:"commentary",src:"EJIL:Talk!",ti:"Another setback for Ukraine? The ICJ declares Russia's counter-claims admissible",s:"Examines the split among the judges and argues the Court reached the right result on admissibility, though with thin reasoning.",u:"https://www.ejiltalk.org/another-setback-for-ukraine-the-icj-declares-russias-counter-claims-in-the-ukraine-v-russia-genocide-case-admissible/"},
+ {id:"ua-th-memo",d:"2025-12-20",c:["ua"],t:"report",src:"Truth Hounds",ti:"Briefing memo on the latest developments in the Ukraine v. Russia genocide case",s:"Ukrainian NGO analysis critical of the counter-claims order, arguing Russia is using the counter-claims as a weapon.",u:"https://truth-hounds.org/en/cases/briefing-memo-on-the-latest-developments-in-icjs-ukraine-v-russia-genocide-case/",approx:true},
+ {id:"ua-oj-0224",d:"2026-02-24",c:["ua"],t:"commentary",src:"Opinio Juris",ti:"The ICJ's order in Ukraine v Russia: declaratory relief, asymmetric counter-claims and the direct-connection requirement",s:"Questions whether a claim for declaratory relief and responsibility-based counter-claims really share the same nature.",u:"https://opiniojuris.org/2026/02/24/icjs-recent-order-in-ukraine-v-russia-genocide-case-declaratory-relief-asymmetric-counter-claims-and-direct-connection-requirement/"},
+ {id:"ua-oj-0302",d:"2026-03-02",c:["ua"],t:"commentary",src:"Opinio Juris",ti:"The Ukrainian genocide allegations case revisited after the counter-claims order",s:"Argues that the admitted counter-claims have changed the character of the proceedings for a second time.",u:"https://opiniojuris.org/2026/03/02/the-ukrainian-genocide-allegations-case-revisited-after-the-russias-counter-claims-admissibility-order/"},
+ {id:"ua-reply-due",d:"2026-12-07",c:["ua"],t:"filing",src:"ICJ",ti:"Time-limit: Reply of Ukraine",s:"Deadline for Ukraine's Reply, covering both parties' claims. Its filing had not been confirmed when this page was compiled; check the case's press releases.",u:ICJ+"182/press-releases"},
+ {id:"icc-2023-aw",d:"2023-03-17",c:["ua","icc"],t:"press",src:"ICC",ti:"ICC judges issue arrest warrants for Vladimir Putin and Maria Lvova-Belova",s:"The warrants concern the war crimes of unlawful deportation and transfer of Ukrainian children from occupied areas to Russia. They are often cited in debates on Article II(e) of the Genocide Convention (forcibly transferring children).",u:"https://www.icc-cpi.int/news/situation-ukraine-icc-judges-issue-arrest-warrants-against-vladimir-vladimirovich-putin-and"},
+ {id:"gm-2026-jud",d:"2026-11-19",c:["gm"],t:"judgment",src:"ICJ",ti:"Judgment on the merits: Myanmar committed genocide against the Rohingya",s:"For the first time, the Court held a State directly responsible for committing genocide, not only for failing to prevent or punish it. Adopted 9 to 6. Myanmar must report on restitution and compensation within two years.",u:ICJ+"178/judgments"},
+ {id:"gm-js-prelim",d:"2026-11-19",c:["gm","ua"],t:"commentary",src:"Just Security",ti:"The ICJ finds Myanmar committed genocide against the Rohingya: a preliminary analysis",s:"Walks through how the Court found that genocidal intent was the 'only reasonable inference' from the evidence.",u:"https://www.justsecurity.org/165228/icj-judgment-gambia-myanmar-genocide/"},
+ {id:"gm-hrw",d:"2026-11-19",c:["gm"],t:"report",src:"Human Rights Watch",ti:"World Court finds Myanmar committed Rohingya genocide",s:"Reaction and next steps, including the safe return of refugees and the implementation of the judgment.",u:"https://www.hrw.org/news/2026/11/19/world-court-finds-myanmar-committed-rohingya-genocide"},
+ {id:"gm-vb-becker",d:"2026-11-20",c:["gm"],t:"commentary",src:"Verfassungsblog",ti:"“The Court has now opened the door”: five questions to Michael A. Becker",s:"Interview on standing, the evidence the Court relied on, and what the judgment means for future cases.",u:"https://verfassungsblog.de/?p=108418"},
+ {id:"gm-ch",d:"2026-11-24",c:["gm"],t:"commentary",src:"Chatham House",ti:"The ICJ's Myanmar finding shifts the dial, a little, on proving genocide",s:"Argues that by weighing the evidence as a whole, the Court made the intent threshold somewhat easier to meet.",u:"https://www.chathamhouse.org/2026/11/icjs-myanmar-finding-shifts-dial-little-grounds-guilty-verdict-genocide-case",approx:true},
+ {id:"gm-js-unsettle",d:"2026-11-26",c:["gm","ua"],t:"commentary",src:"Just Security",ti:"Gambia v. Myanmar: a landmark judgment that unsettles the law of genocide",s:"Argues the Court went beyond the 'pattern of conduct' test of Bosnia and Croatia and allowed intent to be inferred from a range of factors. This matters for any future genocide claim against Russia.",u:"https://www.justsecurity.org/165595/gambia-myanmar-unsettling-law-of-genocide/",approx:true},
+ {id:"gm-js-prevent",d:"2026-12-01",c:["gm"],t:"commentary",src:"Just Security",ti:"The obligation to prevent genocide after Gambia v. Myanmar",s:"Looks at how the judgment reshapes the duty to prevent, including the role of constructive knowledge of a serious risk.",u:"https://www.justsecurity.org/166607/obligation-prevent-genocide-icj/",approx:true},
+ {id:"gm-lawfare",d:"2026-12-04",c:["gm"],t:"commentary",src:"Lawfare",ti:"Parsing the ICJ's judgment in The Gambia v. Myanmar (Chimène Keitner)",s:"A guide to the majority and dissenting opinions and what divided the nine-to-six bench.",u:"https://www.lawfaremedia.org/article/parsing-the-icj-s-judgment-in-the-gambia-v.-myanmar"},
+ {id:"js-tag-ua",d:"2026-11-15",c:["gm","ua"],t:"commentary",src:"Just Security",ti:"Might The Gambia v. Myanmar help establish genocidal intent in Russia's war on Ukraine?",s:"Asks whether the legal tests at stake in the Myanmar case could support a genocide claim about Russia's conduct in Ukraine. It is listed in Just Security's Gambia v. Myanmar collection.",u:"https://www.justsecurity.org/tag/gambia-v-myanmar/",approx:true},
+ {id:"za-cm",d:"2026-03-12",c:["za"],t:"filing",src:"ICJ",ti:"Israel files its Counter-Memorial",s:"Israel's written response to South Africa's Memorial of 28 October 2024.",u:ICJ+"192"},
+ {id:"za-ord-0521",d:"2026-05-21",c:["za"],t:"order",src:"ICJ",ti:"Order fixing time-limits for Reply and Rejoinder",s:"South Africa's Reply is due 22 Nov 2027 and Israel's Rejoinder 22 May 2029, so the case is likely to run until at least 2029.",u:ICJ+"192/orders"},
+ {id:"sd-2025",d:"2025-05-05",c:["sd"],t:"order",src:"ICJ",ti:"Sudan v. UAE: provisional measures rejected, case removed from the List",s:"The UAE's reservation to Article IX meant the Court manifestly lacked jurisdiction. Removal was decided by 9 votes to 7.",u:"https://api.icj-cij.org/sites/default/files/case-related/197/197-20250505-pre-01-00-en.pdf"},
+ {id:"bh-2007",d:"2007-02-26",c:["bh"],t:"judgment",src:"ICJ",ti:"Bosnia and Herzegovina v. Serbia and Montenegro: judgment on the merits",s:"The foundational ruling on State responsibility under the Convention. Srebrenica was genocide; Serbia was not responsible for committing it but breached its duties to prevent and punish.",u:ICJ+"91/judgments"},
+ {id:"hr-2015",d:"2015-02-03",c:["hr"],t:"judgment",src:"ICJ",ti:"Croatia v. Serbia: judgment on the merits",s:"Both the claim and the counter-claim were dismissed for want of proven specific intent. It is the key precedent on counter-claims in genocide cases and on the 'only reasonable inference' standard.",u:ICJ+"118/judgments"}
+];
+const TL=[
+ ["26 Feb 2022","Application filed",""],["16 Mar 2022","Provisional measures ordered",""],["5 Jun 2023","32 State interventions admitted",""],
+ ["2 Feb 2024","Judgment on preliminary objections",""],["18 Nov 2024","Russia's Counter-Memorial and counter-claims",""],
+ ["5 Dec 2025","Counter-claims admitted (11–4)",""],["7 Dec 2026","Ukraine's Reply due","next"],["7 Dec 2027","Russia's Rejoinder due","future"]
+];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
+const fmt=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const fmtM=d=>{const [y,m]=d.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("en-GB",{month:"short",year:"numeric"})};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
+
+$("#tl").innerHTML=TL.map(([d,l,c])=>`<li class="${c}"><b>${d}</b><span>${l}</span></li>`).join("");
+$("#type").innerHTML+=Object.entries(TYPES).filter(([k])=>k!=="mine").map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+
+/* ---------- saved state: db per person, else this browser ---------- */
+let favs={};   // id -> {id, note, saved, custom?}
+let store="local", db=null, uid=null;
+const LS="gct-favs-v1";
+try{favs=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){favs={}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(favs))}catch(e){}};
+const setNote=()=>{$("#storeNote").textContent=store==="db"?"Your saved items and notes are private to your account and follow you to any device.":"Saved in this browser only, on this device. Use Copy saved list to back up your items."};
+setNote();
+
+async function put(f){
+  favs[f.id]=f; render();
+  if(store==="db"){try{await db.doc(`data/users/${uid}/${f.id}`).set(f)}catch(e){toast("Couldn't save. Try again.")}} else saveLocal();
+}
+async function drop(id){
+  delete favs[id]; render();
+  if(store==="db"){try{await db.doc(`data/users/${uid}/${id}`).delete()}catch(e){toast("Couldn't remove. Try again.")}} else saveLocal();
+}
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!d||!u)return;
+    const id=await u.id(); if(!id)return;
+    db=d; uid=id;
+    db.collection(`data/users/${uid}`).onSnapshot(snap=>{
+      if(store!=="db"){ // first answer: move any browser-only items up once
+        const local={...favs}; store="db"; setNote(); favs={};
+        snap.docs.forEach(s=>{const v=s.data(); if(v&&v.id)favs[v.id]={...v}});
+        if(!snap.metadata||!snap.metadata.fromCache){
+          for(const k in local) if(!favs[k]){favs[k]=local[k]; db.doc(`data/users/${uid}/${k}`).set(local[k]).catch(()=>{})}
+          try{localStorage.removeItem(LS)}catch(e){}
+        }
+      } else {
+        const next={}; snap.docs.forEach(s=>{const v=s.data(); if(v&&v.id)next[v.id]={...v}}); favs=next;
+      }
+      render();
+    },()=>{});
+  }catch(e){}
+})();
+
+/* ---------- rendering ---------- */
+let cur="feed", caseF="", focusNote=null;
+const allItems=()=>ITEMS.concat(Object.values(favs).filter(f=>f.custom).map(f=>f.custom));
+const cite=it=>`${it.src}, ${it.ti} (${fmt(it.d)})${it.u?" <"+it.u+">":""}`;
+function card(it,opts={}){
+  const on=!!favs[it.id], u=safeUrl(it.u);
+  const tags=(it.c||[]).map(c=>CASES[c]?`<span class="tag">${esc(CASES[c].name)}</span>`:"").join("");
+  return `<article class="item" data-id="${esc(it.id)}">
+   <div class="meta"><span class="tag ${it.t==="judgment"?"j":""}">${esc(TYPES[it.t]||it.t)}</span><span>${esc(it.src)}</span><span>${esc(it.approx?fmtM(it.d)+" (approx.)":fmt(it.d))}</span>${tags}</div>
+   <button class="star" aria-pressed="${on}" aria-label="${on?"Remove from":"Save to"} my key documents" data-star>${on?"★":"☆"}</button>
+   <h3>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(it.ti)}</a>`:esc(it.ti)}</h3>
+   ${it.s?`<p class="sum">${esc(it.s)}</p>`:""}
+   <div class="acts">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Open source ↗</a>`:""}<button data-cite>Copy citation</button>${opts.saved&&it.custom?`<button data-del>Delete source</button>`:""}</div>
+   ${opts.saved?`<textarea class="note" data-note placeholder="Your notes on this item…" aria-label="Notes">${esc(favs[it.id]?.note||"")}</textarea>`:""}
+  </article>`;
+}
+function feed(){
+  const q=$("#q").value.trim().toLowerCase(), ty=$("#type").value, so=$("#sort").value;
+  let xs=allItems().filter(i=>(!caseF||(i.c||[]).includes(caseF))&&(!ty||i.t===ty)&&(!q||(i.ti+" "+i.src+" "+(i.s||"")).toLowerCase().includes(q)));
+  xs.sort((a,b)=>so==="new"?b.d.localeCompare(a.d):a.d.localeCompare(b.d));
+  $("#caseChips").innerHTML=[["","All cases"]].concat(Object.entries(CASES).map(([k,v])=>[k,v.name])).map(([k,n])=>`<button data-case="${k}" aria-pressed="${caseF===k}">${esc(n)}</button>`).join("");
+  $("#feedList").innerHTML=xs.length?xs.map(i=>card(i)).join(""):`<div class="empty">Nothing matches these filters.</div>`;
+}
+function ukraine(){
+  const xs=allItems().filter(i=>(i.c||[]).includes("ua")).sort((a,b)=>b.d.localeCompare(a.d));
+  $("#uaList").innerHTML=xs.map(i=>card(i)).join("");
+}
+function cases(){
+  $("#caseGrid").innerHTML=`<div class="cgrid">${Object.entries(CASES).map(([k,c])=>{
+    const base=c.no?ICJ+c.no:c.url;
+    const links=c.no?[["Case overview",""],["Judgments","/judgments"],["Orders","/orders"],["Press releases","/press-releases"]].map(([l,p])=>`<a href="${base+p}" target="_blank" rel="noopener">${l} ↗</a>`).join(""):`<a href="${base}" target="_blank" rel="noopener">Situation page ↗</a>`;
+    const n=allItems().filter(i=>(i.c||[]).includes(k)).length;
+    return `<div class="case"><span class="st ${c.status}">${c.status==="live"?"Pending":c.status==="done"?"Decided":"Removed"}</span>
+     <h3>${esc(c.name)}</h3><p class="small mute" style="margin:0">${esc(c.full)}${c.no?` · General List No. ${c.no}`:""}${c.filed?` · Filed ${esc(c.filed)}`:""}</p>
+     <p style="margin:0">${esc(c.stage)}</p>
+     <button class="btn" data-showcase="${k}" style="align-self:flex-start">See ${n} item${n===1?"":"s"} in the feed</button>
+     <div class="links">${links}</div></div>`}).join("")}</div>`;
+}
+function saved(){
+  const by=Object.fromEntries(allItems().map(i=>[i.id,i]));
+  const xs=Object.values(favs).map(f=>by[f.id]).filter(Boolean).sort((a,b)=>b.d.localeCompare(a.d));
+  $("#savedList").innerHTML=xs.length?xs.map(i=>card(i,{saved:true})).join(""):`<div class="empty">No saved items yet. Tap ☆ on any document to keep it here with your own notes.</div>`;
+}
+function render(){
+  const active=document.activeElement, keep=active&&active.matches&&active.matches("[data-note]")?active.closest(".item")?.dataset.id:null;
+  $("#favCount").textContent=Object.keys(favs).length;
+  if(keep&&cur==="saved")return; // don't rebuild under a note being typed
+  ({feed,ukraine,cases,saved})[cur]();
+}
+function go(v){
+  if(!["feed","ukraine","cases","saved"].includes(v))v="feed";
+  cur=v;
+  for(const s of ["feed","ukraine","cases","saved"]){$("#v-"+s).hidden=s!==v;$("#t-"+s).setAttribute("aria-selected",s===v)}
+  render();
+}
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-go]"); if(g){e.preventDefault();location.hash=g.dataset.go;if(location.hash.slice(1)===g.dataset.go)go(g.dataset.go);document.querySelector("nav.tabs").scrollIntoView({block:"start"});return}
+  const ch=e.target.closest("[data-case]"); if(ch){caseF=ch.dataset.case;feed();return}
+  const sc=e.target.closest("[data-showcase]"); if(sc){caseF=sc.dataset.showcase;location.hash="feed";go("feed");return}
+  const art=e.target.closest(".item"); if(!art)return;
+  const id=art.dataset.id, it=allItems().find(i=>i.id===id); if(!it)return;
+  if(e.target.closest("[data-star]")){ if(favs[id]&&!favs[id].custom){drop(id);toast("Removed from saved")} else if(!favs[id]){put({id,note:"",saved:Date.now()});toast("Saved to My saved")} }
+  if(e.target.closest("[data-cite]")){try{await navigator.clipboard.writeText(cite(it));toast("Citation copied")}catch(err){toast("Copy blocked by your browser")}}
+  if(e.target.closest("[data-del]")){drop(id);toast("Source deleted")}
+});
+let nt={};
+document.addEventListener("input",e=>{
+  if(e.target.matches("#q"))return feed();
+  if(e.target.matches("[data-note]")){
+    const id=e.target.closest(".item").dataset.id, val=e.target.value;
+    clearTimeout(nt[id]); nt[id]=setTimeout(()=>{ if(favs[id]) put({...favs[id],note:val}) },700);
+  }
+});
+document.addEventListener("focusout",e=>{ if(e.target.matches("[data-note]")) setTimeout(()=>{ if(!document.activeElement.matches("[data-note]")) render() },800) });
+$("#type").addEventListener("change",feed);$("#sort").addEventListener("change",feed);
+
+$("#copyAll").addEventListener("click",async()=>{
+  const by=Object.fromEntries(allItems().map(i=>[i.id,i]));
+  const txt=Object.values(favs).map(f=>by[f.id]?cite(by[f.id])+(f.note?"\n  Note: "+f.note:""):"").filter(Boolean).join("\n\n");
+  if(!txt)return toast("Nothing saved yet");
+  try{await navigator.clipboard.writeText(txt);toast("Saved list copied")}catch(e){toast("Copy blocked by your browser")}
+});
+const form=$("#addForm");
+form.innerHTML=`<label class="full">Title<input name="ti" required></label>
+ <label>Author or outlet<input name="src" required></label>
+ <label>Date<input name="d" type="date" required></label>
+ <label>Type<select name="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k==="commentary"?"selected":""}>${v}</option>`).join("")}</select></label>
+ <label>Case<select name="c"><option value="">None</option>${Object.entries(CASES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join("")}</select></label>
+ <label class="full">Link (https://…)<input name="u" type="url" placeholder="https://"></label>
+ <label class="full">Short summary<textarea name="s" rows="2"></textarea></label>
+ <div class="full" style="display:flex;gap:8px"><button class="btn pri" type="submit">Save source</button><button class="btn" type="button" id="cancelAdd">Cancel</button></div>`;
+$("#addBtn").addEventListener("click",()=>{form.hidden=!form.hidden;if(!form.hidden)form.querySelector("input").focus()});
+$("#cancelAdd").addEventListener("click",()=>{form.hidden=true});
+form.addEventListener("submit",e=>{
+  e.preventDefault(); const f=new FormData(form);
+  const id="mine-"+Date.now().toString(36);
+  const custom={id,d:f.get("d"),c:f.get("c")?[f.get("c")]:[],t:f.get("t"),src:f.get("src").trim(),ti:f.get("ti").trim(),s:f.get("s").trim(),u:safeUrl(f.get("u").trim())};
+  put({id,note:"",saved:Date.now(),custom}); form.reset(); form.hidden=true; toast("Source added to My saved");
+});
+}
+</script>
+</body>
+</html>
